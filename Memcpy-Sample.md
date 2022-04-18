@@ -1,5 +1,7 @@
 Test system: FX8150 (3.6GHz, no turbo), 1333MHz DDR3 single-channel RAM, Ubuntu 18.04LTS, GCC 10.0 with vectorization-helper flags enabled.
 
+This no-compute algorithm makes kernel-launch latency visible. A real-world algorithm should have enough work per SIMD group (kernel body) to be efficient enough.
+
 ```C++
 #include "VectorizedKernel.h"
 #include<vector>
