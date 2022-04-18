@@ -81,4 +81,4 @@ matrix multiplication (268435456 operations total) 0.0924905 seconds
 
 ```
 
-this is equivalent to 2.9GFLOPS. (non-optimized simple loop on single-thread). 
+this is equivalent to 2.9GFLOPS or ~1.5 elements computed per nanosecond.
