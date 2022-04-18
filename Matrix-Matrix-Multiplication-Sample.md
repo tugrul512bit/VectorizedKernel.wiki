@@ -17,15 +17,14 @@ int main()
 		const auto COL = idThread.modulus(matrixSize);
 		auto tmpSum = factory.template generate<float>(0.0f);
 
-
+		auto A = factory.template generate<float>();
+		auto B = factory.template generate<float>();
 		for(int i=0;i<matrixSize;i++)
 		{
 			const auto indexA = ROW.mul(matrixSize).add(i);
 			const auto indexB = COL.add(i*matrixSize);
-			auto A = factory.template generate<float>();
-			auto B = factory.template generate<float>();
-			A.readFrom(bufferIn, indexA); // A[ROW * N + i]
-			B.readFrom(bufferIn, indexB); // A[i * N + COL]
+			A.readFrom(bufferIn, indexA); // A[ROW * N + i] --> gather operation
+			B.readFromContiguous(bufferIn, indexB); // A[i * N + COL] --> contiguous
 			tmpSum = tmpSum.add(A.mul(B));
 		}
 		const auto writeC = ROW.mul(matrixSize).add(COL); // C
@@ -63,20 +62,23 @@ int main()
 	return 0;
 }
 
+
 ```
 
 output:
 ```
-matrix multiplication (268435456 operations total) 0.148851 seconds
+matrix multiplication (268435456 operations total) 0.101376 seconds
 2048 2048 2048 
-matrix multiplication (268435456 operations total) 0.135291 seconds
+matrix multiplication (268435456 operations total) 0.0926768 seconds
 2048 2048 2048 
-matrix multiplication (268435456 operations total) 0.13494 seconds
+matrix multiplication (268435456 operations total) 0.0928444 seconds
 2048 2048 2048 
-matrix multiplication (268435456 operations total) 0.135016 seconds
+matrix multiplication (268435456 operations total) 0.092645 seconds
 2048 2048 2048 
-matrix multiplication (268435456 operations total) 0.134685 seconds
+matrix multiplication (268435456 operations total) 0.0928248 seconds
+2048 2048 2048 
+matrix multiplication (268435456 operations total) 0.0924905 seconds
 
 ```
 
-this is equivalent to 2GFLOPS. (non-optimized simple loop on single-thread). Increases to 2.5 GFLOPS (0.105 seconds) with simd=4 instead of simd=8.
+this is equivalent to 2.9GFLOPS. (non-optimized simple loop on single-thread). 
