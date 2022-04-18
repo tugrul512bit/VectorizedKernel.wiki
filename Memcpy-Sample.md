@@ -8,7 +8,7 @@ This no-compute algorithm makes kernel-launch latency visible. A real-world algo
 int main()
 {
 	// memcpy kernel
-	constexpr int simd = 64;
+	constexpr int simd = 8; // good enough for FX8150 CPU (AVX1 + some pipelining)
 	auto kernelGatherScatter = Vectorization::createKernel<simd>([&](auto & factory, auto & idThread, float * bufferIn, float * bufferOut){
 
 		const int currentSimdWidth = factory.width;
@@ -22,8 +22,8 @@ int main()
 
 		const int currentSimdWidth = factory.width;
 		auto tmp = factory.template generate<float>();
-		tmp.readFromContiguous(bufferIn,idThread); // contiguous
-		tmp.writeToContiguous(bufferOut,idThread); // contiguous
+		tmp.readFromContiguous(bufferIn,idThread); // contiguous (first work-item in simd group decides where to read)
+		tmp.writeToContiguous(bufferOut,idThread); // contiguous (first work-item in simd group decides where to write)
 
 	},Vectorization::KernelArgs<float*,float*>{});
 
@@ -80,54 +80,54 @@ int main()
 output:
 
 ```
-Gather + scatter: (size = 20 bytes) 8.52e-07 seconds
-Gather + scatter: (size = 40 bytes) 3.7e-07 seconds
-Gather + scatter: (size = 80 bytes) 3.96e-07 seconds
-Gather + scatter: (size = 160 bytes) 4.02e-07 seconds
-Gather + scatter: (size = 320 bytes) 5.4e-07 seconds
-Gather + scatter: (size = 640 bytes) 5.29e-07 seconds
-Gather + scatter: (size = 1280 bytes) 2.786e-06 seconds
-Gather + scatter: (size = 2560 bytes) 4.637e-06 seconds
-Gather + scatter: (size = 5120 bytes) 8.557e-06 seconds
-Gather + scatter: (size = 10240 bytes) 1.6783e-05 seconds
-Gather + scatter: (size = 20480 bytes) 3.3569e-05 seconds
-Gather + scatter: (size = 40960 bytes) 6.7483e-05 seconds
-Gather + scatter: (size = 81920 bytes) 0.00013351 seconds
-Gather + scatter: (size = 163840 bytes) 0.000266774 seconds
-Gather + scatter: (size = 327680 bytes) 0.000579917 seconds
-Gather + scatter: (size = 655360 bytes) 0.00110261 seconds
-Gather + scatter: (size = 1310720 bytes) 0.0021557 seconds
-Gather + scatter: (size = 2621440 bytes) 0.00171102 seconds
-Gather + scatter: (size = 5242880 bytes) 0.00358761 seconds
-Gather + scatter: (size = 10485760 bytes) 0.00714967 seconds
-Gather + scatter: (size = 20971520 bytes) 0.0143914 seconds
-Gather + scatter: (size = 41943040 bytes) 0.0305704 seconds
-Gather + scatter: (size = 83886080 bytes) 0.0599767 seconds
-Gather + scatter: (size = 167772160 bytes) 0.119308 seconds
-Gather + scatter: (size = 335544320 bytes) 0.239198 seconds
-Contiguous read/write: (size = 20 bytes) 3.66e-07 seconds
-Contiguous read/write: (size = 40 bytes) 1.4e-07 seconds
-Contiguous read/write: (size = 80 bytes) 1.21e-07 seconds
-Contiguous read/write: (size = 160 bytes) 1.5e-07 seconds
-Contiguous read/write: (size = 320 bytes) 2.47e-07 seconds
-Contiguous read/write: (size = 640 bytes) 2.09e-07 seconds
-Contiguous read/write: (size = 1280 bytes) 8.13e-07 seconds
-Contiguous read/write: (size = 2560 bytes) 9.53e-07 seconds
-Contiguous read/write: (size = 5120 bytes) 1.692e-06 seconds
-Contiguous read/write: (size = 10240 bytes) 3.23e-06 seconds
-Contiguous read/write: (size = 20480 bytes) 6.333e-06 seconds
-Contiguous read/write: (size = 40960 bytes) 1.2917e-05 seconds
-Contiguous read/write: (size = 81920 bytes) 2.6521e-05 seconds
-Contiguous read/write: (size = 163840 bytes) 5.3675e-05 seconds
-Contiguous read/write: (size = 327680 bytes) 0.00011091 seconds
-Contiguous read/write: (size = 655360 bytes) 0.000221929 seconds
-Contiguous read/write: (size = 1310720 bytes) 0.000466768 seconds
-Contiguous read/write: (size = 2621440 bytes) 0.000924019 seconds
-Contiguous read/write: (size = 5242880 bytes) 0.00194595 seconds
-Contiguous read/write: (size = 10485760 bytes) 0.0044224 seconds
-Contiguous read/write: (size = 20971520 bytes) 0.0110908 seconds
-Contiguous read/write: (size = 41943040 bytes) 0.0285727 seconds
-Contiguous read/write: (size = 83886080 bytes) 0.055752 seconds
-Contiguous read/write: (size = 167772160 bytes) 0.086726 seconds
-Contiguous read/write: (size = 335544320 bytes) 0.166786 seconds
+Gather + scatter: (size = 20 bytes) 3.74e-07 seconds
+Gather + scatter: (size = 40 bytes) 1.48e-07 seconds
+Gather + scatter: (size = 80 bytes) 1.75e-07 seconds
+Gather + scatter: (size = 160 bytes) 1.56e-07 seconds
+Gather + scatter: (size = 320 bytes) 1.7e-07 seconds
+Gather + scatter: (size = 640 bytes) 1.88e-07 seconds
+Gather + scatter: (size = 1280 bytes) 1.94e-07 seconds
+Gather + scatter: (size = 2560 bytes) 2.43e-07 seconds
+Gather + scatter: (size = 5120 bytes) 3.2e-07 seconds
+Gather + scatter: (size = 10240 bytes) 6.99e-07 seconds
+Gather + scatter: (size = 20480 bytes) 1.561e-06 seconds
+Gather + scatter: (size = 40960 bytes) 3.76e-06 seconds
+Gather + scatter: (size = 81920 bytes) 1.3459e-05 seconds
+Gather + scatter: (size = 163840 bytes) 2.3698e-05 seconds
+Gather + scatter: (size = 327680 bytes) 4.4843e-05 seconds
+Gather + scatter: (size = 655360 bytes) 5.5269e-05 seconds
+Gather + scatter: (size = 1310720 bytes) 0.00011429 seconds
+Gather + scatter: (size = 2621440 bytes) 0.000269901 seconds
+Gather + scatter: (size = 5242880 bytes) 0.000786592 seconds
+Gather + scatter: (size = 10485760 bytes) 0.00201955 seconds
+Gather + scatter: (size = 20971520 bytes) 0.00420292 seconds
+Gather + scatter: (size = 41943040 bytes) 0.0183857 seconds
+Gather + scatter: (size = 83886080 bytes) 0.0352718 seconds
+Gather + scatter: (size = 167772160 bytes) 0.0690292 seconds
+Gather + scatter: (size = 335544320 bytes) 0.139878 seconds
+Contiguous read/write: (size = 20 bytes) 2.02e-07 seconds
+Contiguous read/write: (size = 40 bytes) 1.09e-07 seconds
+Contiguous read/write: (size = 80 bytes) 9.9e-08 seconds
+Contiguous read/write: (size = 160 bytes) 9.2e-08 seconds
+Contiguous read/write: (size = 320 bytes) 1.19e-07 seconds
+Contiguous read/write: (size = 640 bytes) 1.34e-07 seconds
+Contiguous read/write: (size = 1280 bytes) 1.57e-07 seconds
+Contiguous read/write: (size = 2560 bytes) 1.69e-07 seconds
+Contiguous read/write: (size = 5120 bytes) 2.24e-07 seconds
+Contiguous read/write: (size = 10240 bytes) 3.55e-07 seconds
+Contiguous read/write: (size = 20480 bytes) 9.09e-07 seconds
+Contiguous read/write: (size = 40960 bytes) 2.597e-06 seconds
+Contiguous read/write: (size = 81920 bytes) 7.853e-06 seconds
+Contiguous read/write: (size = 163840 bytes) 1.7595e-05 seconds
+Contiguous read/write: (size = 327680 bytes) 3.4657e-05 seconds
+Contiguous read/write: (size = 655360 bytes) 6.4849e-05 seconds
+Contiguous read/write: (size = 1310720 bytes) 0.000130463 seconds
+Contiguous read/write: (size = 2621440 bytes) 0.000257956 seconds
+Contiguous read/write: (size = 5242880 bytes) 0.00075907 seconds
+Contiguous read/write: (size = 10485760 bytes) 0.00219717 seconds
+Contiguous read/write: (size = 20971520 bytes) 0.00463505 seconds
+Contiguous read/write: (size = 41943040 bytes) 0.0195087 seconds
+Contiguous read/write: (size = 83886080 bytes) 0.0366837 seconds
+Contiguous read/write: (size = 167772160 bytes) 0.0685079 seconds
+Contiguous read/write: (size = 335544320 bytes) 0.146371 seconds
 ```
