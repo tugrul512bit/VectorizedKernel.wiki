@@ -27,9 +27,10 @@ int main()
 
 	},Vectorization::KernelArgs<float*,float*>{});
 
-	// does not have to be multiple of simd. tail is computed with simd=1 automatically.
+	
 	for(int j=0;j<25;j++)
 	{
+                // does not have to be multiple of simd. tail is computed with simd=1 automatically.
 		const int n = std::pow(2,j);
 		std::vector<float> test1(n),test2(n);
 		for(int i=0;i<n;i++)
