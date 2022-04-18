@@ -64,7 +64,7 @@ int main()
 		std::cout<< "Contiguous read/write: (size = "<<(sizeof(float) * n * repeats) << " bytes) ";
 		{
 			Vectorization::Bench bench(0);
-			for(int k=0;k<5;k++)
+			for(int k=0;k<repeats;k++)
 			{
 				kernelContiguous.run(n,test1.data(),test2.data());
 			}
