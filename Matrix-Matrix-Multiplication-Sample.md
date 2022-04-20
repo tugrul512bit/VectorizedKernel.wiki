@@ -13,21 +13,40 @@ int main()
 	auto kernelMatrixMultiplication = Vectorization::createKernel<simd>([&](auto & factory, auto & idThread, float * bufferIn, float * bufferOut){
 		const int currentSimdWidth = factory.width;
 
-		const auto ROW = idThread.div(matrixSize);
-		const auto COL = idThread.modulus(matrixSize);
+		auto ROW = factory.template generate<int>();
+		idThread.div(matrixSize, ROW);
+		auto COL = factory.template generate<int>();
+		idThread.modulus(matrixSize, COL);
+
 		auto tmpSum = factory.template generate<float>(0.0f);
 
 		auto A = factory.template generate<float>();
 		auto B = factory.template generate<float>();
+		auto AmulB = factory.template generate<float>();
+		auto indexA = factory.template generate<int>();
+		auto indexB = factory.template generate<int>();
 		for(int i=0;i<matrixSize;i++)
 		{
-			const auto indexA = ROW.mul(matrixSize).add(i);
-			const auto indexB = COL.add(i*matrixSize);
+			// compute index of A element
+			ROW.mul(matrixSize, indexA);
+			indexA.add(i,indexA);
+			// compute index of B element
+			COL.add(i*matrixSize, indexB);
+
+			// read A and B
 			A.readFrom(bufferIn, indexA); // A[ROW * N + i] --> gather operation
 			B.readFromContiguous(bufferIn, indexB); // A[i * N + COL] --> contiguous
-			tmpSum = tmpSum.add(A.mul(B));
+
+			// multiply
+			A.mul(B,AmulB);
+
+			// add
+			tmpSum.add(AmulB, tmpSum);
 		}
-		const auto writeC = ROW.mul(matrixSize).add(COL); // C
+		// write C index
+		auto writeC = factory.template generate<int>();
+		ROW.mul(matrixSize, writeC);
+		writeC.add(COL, writeC);
 		tmpSum.writeTo(bufferOut,writeC);
 
 	},Vectorization::KernelArgs<float*,float*>{});
@@ -61,7 +80,6 @@ int main()
 
 	return 0;
 }
-
 
 ```
 
