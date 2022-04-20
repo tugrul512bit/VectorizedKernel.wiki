@@ -8,7 +8,7 @@ Number of computations = 2(add+mul) x matrixSize^3 (1/4 billion operations for 5
 int main()
 {
 	// C = A x A kernel
-	constexpr int simd = 8;
+	constexpr int simd = 64;
 	constexpr int matrixSize = 512;
 	auto kernelMatrixMultiplication = Vectorization::createKernel<simd>([&](auto & factory, auto & idThread, float * bufferIn, float * bufferOut){
 		const int currentSimdWidth = factory.width;
@@ -18,30 +18,42 @@ int main()
 		auto COL = factory.template generate<int>();
 		idThread.modulus(matrixSize, COL);
 
+        // pipelining: every operation duplicated
 		auto tmpSum = factory.template generate<float>(0.0f);
 
-		auto A = factory.template generate<float>();
-		auto B = factory.template generate<float>();
-		auto AmulB = factory.template generate<float>();
-		auto indexA = factory.template generate<int>();
-		auto indexB = factory.template generate<int>();
-		for(int i=0;i<matrixSize;i++)
+
+		auto A = factory.template generate<float>(0.0f);
+		auto B = factory.template generate<float>(0.0f);
+
+		auto AmulB = factory.template generate<float>(0.0f);
+
+		auto indexA = factory.template generate<int>(0);
+
+		auto indexB = factory.template generate<int>(0);
+
+		for(int i=0;i<matrixSize;i+=2)
 		{
 			// compute index of A element
 			ROW.mul(matrixSize, indexA);
 			indexA.add(i,indexA);
+
+ 
 			// compute index of B element
 			COL.add(i*matrixSize, indexB);
+    
 
 			// read A and B
 			A.readFrom(bufferIn, indexA); // A[ROW * N + i] --> gather operation
-			B.readFromContiguous(bufferIn, indexB); // A[i * N + COL] --> contiguous
+			B.readFrom(bufferIn, indexB); // A[i * N + COL] --> contiguous
+
 
 			// multiply
 			A.mul(B,AmulB);
+		
 
 			// add
 			tmpSum.add(AmulB, tmpSum);
+           
 		}
 		// write C index
 		auto writeC = factory.template generate<int>();
@@ -99,4 +111,4 @@ matrix multiplication (268435456 operations total) 0.0924905 seconds
 
 ```
 
-this is equivalent to 2.9GFLOPS or ~1.5 elements computed per nanosecond.
+this is equivalent to 2.9GFLOPS or ~1.5 elements computed per nanosecond. This is inefficient, non-cache-friendly unoptimized version of matrix-matrix multiplication. For godbolt.org cascadelake server, it completes in 0.044 seconds or ~6GFLOPS which is much lower than theoretical maximum. 
