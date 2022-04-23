@@ -18,7 +18,7 @@ int main()
 		auto COL = factory.template generate<int>();
 		idThread.modulus(matrixSize, COL);
 
-        // pipelining: every operation duplicated
+
 		auto tmpSum = factory.template generate<float>(0.0f);
 
 
