@@ -31,7 +31,7 @@ int main()
 
 		auto indexB = factory.template generate<int>(0);
 
-		for(int i=0;i<matrixSize;i+=2)
+		for(int i=0;i<matrixSize;i++)
 		{
 			// compute index of A element
 			ROW.mul(matrixSize, indexA);
