@@ -1,6 +1,6 @@
 Test system: **FX8150** (3.6GHz, no turbo), 1333MHz DDR3 **single-channel RAM**, Ubuntu 18.04LTS, GCC 10.0 with vectorization-helper flags enabled.
 
-This no-compute algorithm makes kernel-launch latency (caused by work scheduling computations) visible. A real-world algorithm should have enough work per SIMD group (kernel body) to be efficient enough.
+This no-compute algorithm makes kernel-launch latency (caused by work scheduling computations) visible. A real-world algorithm should have enough work per SIMD group (kernel body) to be efficient enough. 
 
 ```C++
 #include "VectorizedKernel.h"
@@ -133,3 +133,5 @@ Contiguous read/write: (size = 167772160 bytes) 0.0747353 seconds
 Contiguous read/write: (size = 335544320 bytes) 0.14468 seconds
 
 ```
+
+Efficient memcpy should have a loop from single work-group repeating same operation instead of launching many work-groups. 
