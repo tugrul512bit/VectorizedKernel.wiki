@@ -33,5 +33,5 @@ auto kernel = Vectorization::createKernel<simd>([&](auto & factory, auto & idThr
     for(int i=0;i<25;i++) 
             privateArrayResult.writeTo(idThread, ... some calculated output index ...);
 
-},Vectorization::KernelArgs<float *>{});
+},Vectorization::KernelArgs<float *,float *>{});
 ```
