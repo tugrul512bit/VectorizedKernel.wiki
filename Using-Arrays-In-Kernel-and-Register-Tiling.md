@@ -4,6 +4,7 @@ When parallelized array access is required, such as register-tiling on matrix-mu
 auto kernel = Vectorization::createKernel<32>([&](auto & factory, auto & idThread, float * matrix){
 
     // this is private array for current work-item
+    // vertical layout in memory (strided access as a private array of a work-item, contiguous between all work-items)
     auto privateArray = factory.template generateArray<float,5>();      
     auto privateArrayResult = factory.template generateArray<float,25>();      
 
