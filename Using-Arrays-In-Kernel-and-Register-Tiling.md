@@ -25,8 +25,8 @@ auto kernel = Vectorization::createKernel<simd>([&](auto & factory, auto & idThr
     // here, all 32 work-items run the same multiplication command
     // then store their results on same AVX registers
     // arr_i * arr_j + result_i ----written-back-to---> result_i
-    for(int i=0;i<15;i++)
-        for(int j=0;j<15;j++)
+    for(int i=0;i<5;i++)
+        for(int j=0;j<5;j++)
             privateArray[i].fusedMultiplyAdd(privateArrayResult[j],privateArrayResult[i]); // gflops
 
 
