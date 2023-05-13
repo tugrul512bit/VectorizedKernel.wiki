@@ -95,7 +95,7 @@ int main()
 
 ```
 
-output:
+Output on FX8150 CPU:
 ```
 matrix multiplication (268435456 operations total) 0.101376 seconds
 2048 2048 2048 
@@ -110,5 +110,16 @@ matrix multiplication (268435456 operations total) 0.0928248 seconds
 matrix multiplication (268435456 operations total) 0.0924905 seconds
 
 ```
+this is equivalent to 2.9GFLOPS or ~1.5 elements computed per nanosecond. 
 
-this is equivalent to 2.9GFLOPS or ~1.5 elements computed per nanosecond. This is inefficient, non-cache-friendly unoptimized version of matrix-matrix multiplication. For godbolt.org cascadelake server, it completes in 0.044 seconds or ~6GFLOPS which is much lower than theoretical maximum. 
+Output on Ryzen 7900 CPU (simd=16):
+```
+matrix multiplication (268435456 operations total) 0.0332312 seconds
+2048 2048 2048 
+matrix multiplication (268435456 operations total) 0.0332552 seconds
+2048 2048 2048 
+matrix multiplication (268435456 operations total) 0.0333451 seconds
+2048 2048 2048 
+```
+
+This is inefficient, non-cache-friendly, unoptimized version of matrix-matrix multiplication. For godbolt.org cascadelake server, it completes in 0.044 seconds or ~6GFLOPS which is much lower than theoretical maximum. 
