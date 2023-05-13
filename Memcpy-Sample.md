@@ -78,7 +78,7 @@ int main()
 
 ```
 
-output:
+output on single-channel memory of FX8150:
 
 ```
 Gather + scatter: (size = 20 bytes) 2.78e-07 seconds
@@ -132,6 +132,60 @@ Contiguous read/write: (size = 83886080 bytes) 0.0392087 seconds
 Contiguous read/write: (size = 167772160 bytes) 0.0747353 seconds
 Contiguous read/write: (size = 335544320 bytes) 0.14468 seconds
 
+```
+
+Output on dual-channel memory of Ryzen 7900:
+```
+Gather + scatter: (size = 20 bytes) 1.1e-07 seconds
+Gather + scatter: (size = 40 bytes) 4e-08 seconds
+Gather + scatter: (size = 80 bytes) 4e-08 seconds
+Gather + scatter: (size = 160 bytes) 6e-08 seconds
+Gather + scatter: (size = 320 bytes) 5e-08 seconds
+Gather + scatter: (size = 640 bytes) 5e-08 seconds
+Gather + scatter: (size = 1280 bytes) 6e-08 seconds
+Gather + scatter: (size = 2560 bytes) 5e-08 seconds
+Gather + scatter: (size = 5120 bytes) 8e-08 seconds
+Gather + scatter: (size = 10240 bytes) 1.1e-07 seconds ---> 93 GB/s
+Gather + scatter: (size = 20480 bytes) 1.8e-07 seconds
+Gather + scatter: (size = 40960 bytes) 3.6e-07 seconds
+Gather + scatter: (size = 81920 bytes) 7.7e-07 seconds
+Gather + scatter: (size = 163840 bytes) 2.08e-06 seconds
+Gather + scatter: (size = 327680 bytes) 4.15e-06 seconds
+Gather + scatter: (size = 655360 bytes) 7.94e-06 seconds
+Gather + scatter: (size = 1310720 bytes) 1.683e-05 seconds
+Gather + scatter: (size = 2621440 bytes) 4.008e-05 seconds
+Gather + scatter: (size = 5242880 bytes) 8.584e-05 seconds
+Gather + scatter: (size = 10485760 bytes) 0.00017342 seconds
+Gather + scatter: (size = 20971520 bytes) 0.00035677 seconds
+Gather + scatter: (size = 41943040 bytes) 0.000777581 seconds
+Gather + scatter: (size = 83886080 bytes) 0.00267528 seconds
+Gather + scatter: (size = 167772160 bytes) 0.00740086 seconds
+Gather + scatter: (size = 335544320 bytes) 0.0165531 seconds
+Contiguous read/write: (size = 20 bytes) 7e-08 seconds
+Contiguous read/write: (size = 40 bytes) 5e-08 seconds
+Contiguous read/write: (size = 80 bytes) 4e-08 seconds
+Contiguous read/write: (size = 160 bytes) 6e-08 seconds
+Contiguous read/write: (size = 320 bytes) 5e-08 seconds
+Contiguous read/write: (size = 640 bytes) 4e-08 seconds
+Contiguous read/write: (size = 1280 bytes) 5e-08 seconds
+Contiguous read/write: (size = 2560 bytes) 6e-08 seconds
+Contiguous read/write: (size = 5120 bytes) 8e-08 seconds
+Contiguous read/write: (size = 10240 bytes) 1.1e-07 seconds ---> 93 GB/s (maximum ~340 GB/s per core on L1 cache read, ~ 170 GB/s write L1)
+Contiguous read/write: (size = 20480 bytes) 1.8e-07 seconds
+Contiguous read/write: (size = 40960 bytes) 3.5e-07 seconds ---> 117 GB/s ()
+Contiguous read/write: (size = 81920 bytes) 7.5e-07 seconds
+Contiguous read/write: (size = 163840 bytes) 2.05e-06 seconds
+Contiguous read/write: (size = 327680 bytes) 4.13e-06 seconds
+Contiguous read/write: (size = 655360 bytes) 8.3e-06 seconds
+Contiguous read/write: (size = 1310720 bytes) 2.028e-05 seconds
+Contiguous read/write: (size = 2621440 bytes) 4.781e-05 seconds
+Contiguous read/write: (size = 5242880 bytes) 0.00012084 seconds
+Contiguous read/write: (size = 10485760 bytes) 0.00026154 seconds
+Contiguous read/write: (size = 20971520 bytes) 0.000465621 seconds
+Contiguous read/write: (size = 41943040 bytes) 0.000776061 seconds
+Contiguous read/write: (size = 83886080 bytes) 0.00281754 seconds
+Contiguous read/write: (size = 167772160 bytes) 0.00730954 seconds
+Contiguous read/write: (size = 335544320 bytes) 0.0167374 seconds ---> 20 GB/s (per core, only 4-5 cores enough to use full RAM bandwidth)
 ```
 
 Efficient memcpy should have a loop from single work-group repeating same operation instead of launching many work-groups. 
